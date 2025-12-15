@@ -1,0 +1,236 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="card border-0 shadow-lg overflow-hidden">
+        <div class="card-header bg-white py-4">
+          <div class="d-flex align-items-center">
+            <div class="icon-lg bg-soft-primary text-primary rounded-circle me-3">
+              <i class="fas fa-lungs"></i>
+            </div>
+            <div>
+              <h1 class="h4 mb-1">Upload Lung CT Scan</h1>
+              <p class="text-muted mb-0">Get instant analysis of lung CT scans using our advanced AI system</p>
+            </div>
+          </div>
+        </div>
+        
+        <div class="card-body p-4 p-md-5">
+          <form id="upload_form" method="post" action="{{ url_for('upload') }}" enctype="multipart/form-data" class="needs-validation" novalidate>
+            <!-- Patient Info -->
+            <div class="mb-4">
+              <label for="patient_id" class="form-label fw-medium">
+                <i class="fas fa-user-tag me-2 text-primary"></i>Patient ID / Name 
+                <span class="text-muted small">(optional)</span>
+              </label>
+              <div class="input-group input-group-lg">
+                <span class="input-group-text bg-light border-end-0"><i class="fas fa-user text-muted"></i></span>
+                <input type="text" class="form-control form-control-lg border-start-0" id="patient_id" name="patient_id" placeholder="e.g. P12345 or John Doe">
+              </div>
+            </div>
+
+            <!-- File Upload Area -->
+            <div class="mb-4">
+              <label class="form-label fw-medium d-block">
+                <i class="fas fa-file-upload me-2 text-primary"></i>CT Scan Image
+              </label>
+              
+              <div class="file-upload-area p-4 p-lg-5 text-center border-2 border-dashed rounded-3 position-relative" id="dropZone">
+                <input type="file" class="d-none" id="ct_image" name="ct_image" accept="image/png, image/jpeg" required>
+                <div class="upload-content">
+                  <i class="fas fa-cloud-upload-alt display-4 text-muted mb-3"></i>
+                  <h5 class="mb-2">Drag & drop your CT scan here</h5>
+                  <p class="text-muted mb-3">or click to browse files</p>
+                  <button type="button" class="btn btn-outline-primary px-4" id="browseBtn">
+                    <i class="fas fa-folder-open me-2"></i>Choose File
+                  </button>
+                  <div id="fileInfo" class="small text-muted mt-3">
+                    <div>Supported formats: .png, .jpg, .jpeg</div>
+                    <div>Maximum file size: 10MB</div>
+                  </div>
+                </div>
+                <div class="invalid-feedback text-start mt-2">
+                  <i class="fas fa-exclamation-circle me-1"></i> Please select a CT scan image to upload.
+                </div>
+              </div>
+            </div>
+
+            <!-- Image Preview -->
+            <div class="mb-4 text-center" id="preview_row" style="display: none;">
+              <h6 class="mb-3 fw-medium d-flex align-items-center justify-content-center">
+                <i class="fas fa-image me-2 text-primary"></i>Image Preview
+              </h6>
+              <div class="preview-container position-relative d-inline-block">
+                <img id="preview_img" src="#" alt="Preview" class="img-fluid rounded-3 shadow" style="max-height: 300px; display: none;">
+                <button type="button" class="btn-close position-absolute top-0 end-0 m-2 bg-white rounded-circle p-2 shadow-sm" id="removeImage" aria-label="Remove image">
+                  <span aria-hidden="true">&times;</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Submit Button -->
+            <div class="d-grid mt-5">
+              <button type="submit" class="btn btn-primary btn-lg py-3">
+                <i class="fas fa-search me-2"></i>Analyze CT Scan
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+/* Upload Page Specific Styles */
+.file-upload-area {
+  background-color: #f8f9fa;
+  border-color: #dee2e6;
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+.file-upload-area:hover {
+  border-color: #667eea;
+  background-color: #f0f4ff;
+}
+
+.file-upload-area.dragover {
+  background-color: #e9ecef;
+  border-color: #667eea;
+  box-shadow: 0 0 0 0.25rem rgba(102, 126, 234, 0.1);
+}
+
+.preview-container {
+  position: relative;
+  max-width: 100%;
+}
+
+#preview_img {
+  max-height: 400px;
+  width: auto;
+  margin: 0 auto;
+  display: block;
+  border: 1px solid #dee2e6;
+  border-radius: 8px;
+}
+
+.btn-primary {
+  background: linear-gradient(45deg, #667eea, #764ba2);
+  border: none;
+}
+
+.btn-primary:hover {
+  background: linear-gradient(45deg, #5568d3, #653a8a);
+}
+
+/* Responsive Adjustments */
+@media (max-width: 768px) {
+  .card-body {
+    padding: 1.5rem !important;
+  }
+  
+  .file-upload-area {
+    padding: 2rem 1rem !important;
+  }
+  
+  .btn-lg {
+    padding: 0.75rem 1.5rem !important;
+  }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const dropZone = document.getElementById('dropZone');
+  const fileInput = document.getElementById('ct_image');
+  const browseBtn = document.getElementById('browseBtn');
+  const previewRow = document.getElementById('preview_row');
+  const previewImg = document.getElementById('preview_img');
+  const removeImage = document.getElementById('removeImage');
+  const uploadForm = document.getElementById('upload_form');
+
+  // Browse button click
+  browseBtn.addEventListener('click', function(e) {
+    e.preventDefault();
+    fileInput.click();
+  });
+
+  // File input change
+  fileInput.addEventListener('change', function(e) {
+    handleFileSelect(e.target.files[0]);
+  });
+
+  // Drag and drop events
+  dropZone.addEventListener('dragover', function(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    dropZone.classList.add('dragover');
+  });
+
+  dropZone.addEventListener('dragleave', function(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    dropZone.classList.remove('dragover');
+  });
+
+  dropZone.addEventListener('drop', function(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    dropZone.classList.remove('dragover');
+    
+    const files = e.dataTransfer.files;
+    if (files.length > 0) {
+      handleFileSelect(files[0]);
+    }
+  });
+
+  // Remove image
+  removeImage.addEventListener('click', function(e) {
+    e.preventDefault();
+    fileInput.value = '';
+    previewRow.style.display = 'none';
+    previewImg.style.display = 'none';
+  });
+
+  // Handle file selection
+  function handleFileSelect(file) {
+    if (!file) return;
+
+    // Validate file type
+    const validTypes = ['image/png', 'image/jpeg'];
+    if (!validTypes.includes(file.type)) {
+      alert('Please upload a PNG or JPEG image');
+      fileInput.value = '';
+      return;
+    }
+
+    // Validate file size (max 10MB)
+    if (file.size > 10 * 1024 * 1024) {
+      alert('File size exceeds 10MB limit');
+      fileInput.value = '';
+      return;
+    }
+
+    // Show preview
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      previewImg.src = e.target.result;
+      previewImg.style.display = 'block';
+      previewRow.style.display = 'block';
+    };
+    reader.readAsDataURL(file);
+  }
+
+  // Form submission
+  uploadForm.addEventListener('submit', function(e) {
+    if (!fileInput.files.length) {
+      e.preventDefault();
+      alert('Please select a CT scan image');
+    }
+  });
+});
+</script>
+{% endblock %}

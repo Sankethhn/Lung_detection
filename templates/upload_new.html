@@ -1,0 +1,357 @@
+{% extends "layout.html" %}
+{% block content %}
+<div class="container">
+  <div class="upload-card">
+    <div class="header">
+      <h1>🫁 Lung Cancer Detection</h1>
+      <p>Upload your CT scan for AI-powered analysis</p>
+    </div>
+    
+    <form id="upload_form" method="post" action="{{ url_for('upload') }}" enctype="multipart/form-data">
+      <div class="patient-grid">
+        <div class="form-field">
+          <label for="patient_name">Patient Name</label>
+          <input type="text" id="patient_name" name="patient_name" placeholder="e.g., John Doe">
+        </div>
+        <div class="form-field">
+          <label for="patient_age">Patient Age</label>
+          <input type="number" id="patient_age" name="patient_age" min="1" max="120" placeholder="e.g., 45">
+        </div>
+      </div>
+      <div class="upload-area" id="uploadArea">
+        <div class="upload-icon">📸</div>
+        <h3>Drop CT scan here</h3>
+        <p>or click to browse</p>
+        <input type="file" id="ct_image" name="ct_image" accept="image/*" required>
+      </div>
+      
+      <div class="preview-section" id="previewSection" style="display: none;">
+        <h3>Preview</h3>
+        <img id="preview_img" src="#" alt="Preview">
+        <button type="submit" class="btn primary">
+          🔬 Analyze Image
+        </button>
+      </div>
+    </form>
+    
+    <div class="info-section">
+      <h3>What we detect:</h3>
+      <div class="detection-types">
+        <div class="type-item">
+          <div class="type-icon normal">✅</div>
+          <span>Normal</span>
+        </div>
+        <div class="type-item">
+          <div class="type-icon adenocarcinoma">🔴</div>
+          <span>Adenocarcinoma</span>
+        </div>
+        <div class="type-item">
+          <div class="type-icon large-cell-carcinoma">🟠</div>
+          <span>Large Cell Carcinoma</span>
+        </div>
+        <div class="type-item">
+          <div class="type-icon squamous-cell-carcinoma">🟣</div>
+          <span>Squamous Cell Carcinoma</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+.container {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+.upload-card {
+  background: white;
+  border-radius: 20px;
+  padding: 40px;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+  text-align: center;
+}
+
+.patient-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+  margin-bottom: 20px;
+  text-align: left;
+}
+
+.form-field label {
+  display: block;
+  font-weight: 600;
+  color: #2c3e50;
+  margin-bottom: 6px;
+}
+
+.form-field input[type="text"],
+.form-field input[type="number"] {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.form-field input[type="text"]:focus,
+.form-field input[type="number"]:focus {
+  border-color: #3498db;
+  box-shadow: 0 0 0 3px rgba(52,152,219,0.15);
+}
+
+.header h1 {
+  color: #2c3e50;
+  margin-bottom: 10px;
+  font-size: 2.5em;
+}
+
+.header p {
+  color: #7f8c8d;
+  font-size: 1.2em;
+  margin-bottom: 40px;
+}
+
+.upload-area {
+  border: 3px dashed #3498db;
+  border-radius: 20px;
+  padding: 60px 20px;
+  background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+  cursor: pointer;
+  transition: all 0.3s ease;
+  position: relative;
+}
+
+.upload-area:hover {
+  border-color: #2980b9;
+  background: linear-gradient(135deg, #e3f2fd, #bbdefb);
+  transform: translateY(-2px);
+}
+
+.upload-area.dragover {
+  border-color: #27ae60;
+  background: linear-gradient(135deg, #e8f5e8, #c8e6c9);
+}
+
+.upload-icon {
+  font-size: 4em;
+  margin-bottom: 20px;
+}
+
+.upload-area h3 {
+  color: #2c3e50;
+  margin-bottom: 10px;
+  font-size: 1.5em;
+}
+
+.upload-area p {
+  color: #7f8c8d;
+  font-size: 1.1em;
+}
+
+#ct_image {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.preview-section {
+  margin-top: 40px;
+  padding: 30px;
+  background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+  border-radius: 15px;
+}
+
+.preview-section h3 {
+  color: #2c3e50;
+  margin-bottom: 20px;
+  font-size: 1.3em;
+}
+
+#preview_img {
+  max-width: 100%;
+  max-height: 300px;
+  border-radius: 15px;
+  box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+  margin-bottom: 30px;
+}
+
+.btn {
+  padding: 15px 40px;
+  border: none;
+  border-radius: 30px;
+  font-weight: bold;
+  font-size: 1.1em;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.btn.primary {
+  background: linear-gradient(135deg, #3498db, #2980b9);
+  color: white;
+}
+
+.btn.primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 20px rgba(52, 152, 219, 0.4);
+}
+
+.info-section {
+  margin-top: 40px;
+  padding: 30px;
+  background: linear-gradient(135deg, #fff9e6, #fff3cd);
+  border-radius: 15px;
+}
+
+.info-section h3 {
+  color: #2c3e50;
+  margin-bottom: 25px;
+  font-size: 1.3em;
+}
+
+.detection-types {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 20px;
+}
+
+.type-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 20px;
+  background: white;
+  border-radius: 15px;
+  box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+  transition: transform 0.2s;
+}
+
+.type-item:hover {
+  transform: translateY(-3px);
+}
+
+.type-icon {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5em;
+  font-weight: bold;
+  color: white;
+}
+
+.type-icon.normal {
+  background: linear-gradient(135deg, #27ae60, #2ecc71);
+}
+
+.type-icon.adenocarcinoma {
+  background: linear-gradient(135deg, #e74c3c, #c0392b);
+}
+
+.type-icon.large-cell-carcinoma {
+  background: linear-gradient(135deg, #f39c12, #e67e22);
+}
+
+.type-icon.squamous-cell-carcinoma {
+  background: linear-gradient(135deg, #9b59b6, #8e44ad);
+}
+
+.type-item span {
+  font-weight: 600;
+  color: #2c3e50;
+  text-align: center;
+  font-size: 0.9em;
+}
+
+@media (max-width: 768px) {
+  .container {
+    padding: 10px;
+  }
+  
+  .upload-card {
+    padding: 20px;
+  }
+  
+  .patient-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .upload-area {
+    padding: 40px 20px;
+  }
+  
+  .detection-types {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const uploadArea = document.getElementById('uploadArea');
+  const fileInput = document.getElementById('ct_image');
+  const previewSection = document.getElementById('previewSection');
+  const previewImg = document.getElementById('preview_img');
+  const uploadForm = document.getElementById('upload_form');
+  
+  // Click to upload
+  uploadArea.addEventListener('click', () => fileInput.click());
+  
+  // Drag and drop
+  uploadArea.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    uploadArea.classList.add('dragover');
+  });
+  
+  uploadArea.addEventListener('dragleave', () => {
+    uploadArea.classList.remove('dragover');
+  });
+  
+  uploadArea.addEventListener('drop', (e) => {
+    e.preventDefault();
+    uploadArea.classList.remove('dragover');
+    const files = e.dataTransfer.files;
+    if (files.length > 0) {
+      fileInput.files = files;
+      handleFileSelect(files[0]);
+    }
+  });
+  
+  // File selection
+  fileInput.addEventListener('change', (e) => {
+    if (e.target.files.length > 0) {
+      handleFileSelect(e.target.files[0]);
+    }
+  });
+  
+  function handleFileSelect(file) {
+    if (file.type.startsWith('image/')) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        previewImg.src = e.target.result;
+        uploadArea.style.display = 'none';
+        previewSection.style.display = 'block';
+      };
+      reader.readAsDataURL(file);
+    } else {
+      alert('Please select an image file');
+    }
+  }
+});
+</script>
+{% endblock %}

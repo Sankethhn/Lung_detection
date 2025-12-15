@@ -1,0 +1,11 @@
+Flask==2.2.5
+gunicorn==21.2.0
+pymongo==4.4.0
+python-dotenv==1.0.0
+tensorflow==2.19.0
+numpy
+Pillow
+opencv-python-headless
+matplotlib
+scikit-learn
+werkzeug

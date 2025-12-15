@@ -1,0 +1,146 @@
+{% extends "layout.html" %}
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="processing-wrap">
+        <div class="mb-4">
+          <i class="fas fa-microscope display-1 text-primary mb-3"></i>
+          <h2>Analyzing Lung CT Scan</h2>
+          <p>Our AI system is processing your image to detect potential lung cancer indicators.</p>
+        </div>
+        
+        <div id="steps" class="mb-4">
+          <ul>
+            <li id="step1">✓ Loading and validating the image</li>
+            <li id="step2">⏳ Preprocessing image for AI analysis</li>
+            <li id="step3">⏳ Running deep learning model prediction</li>
+            <li id="step4">⏳ Generating analysis results</li>
+          </ul>
+        </div>
+        <div id="spinner">⏳</div>
+        <div id="error-msg" style="display:none; color:#dc3545; margin-top:20px; font-weight:bold;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+.processing-wrap {
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(10px);
+  padding: 3rem;
+  border-radius: 20px;
+  text-align: center;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+  max-width: 600px;
+  margin: 2rem auto;
+}
+
+.processing-wrap h2 {
+  color: #333;
+  margin-bottom: 1rem;
+  font-size: 2rem;
+}
+
+.processing-wrap p {
+  color: #666;
+  margin-bottom: 2rem;
+  font-size: 1.1rem;
+}
+
+#steps ul {
+  list-style: none;
+  margin-bottom: 2rem;
+  text-align: left;
+}
+
+#steps li {
+  padding: 0.8rem;
+  margin: 0.5rem 0;
+  background: rgba(255, 107, 107, 0.1);
+  border-radius: 10px;
+  border-left: 4px solid #FF6B6B;
+  transition: all 0.3s ease;
+}
+
+#steps li.active {
+  background: rgba(52, 152, 219, 0.1);
+  border-left-color: #3498db;
+}
+
+#steps li.completed {
+  background: rgba(39, 174, 96, 0.1);
+  border-left-color: #27ae60;
+}
+
+#spinner {
+  font-size: 3rem;
+  animation: spin 2s linear infinite;
+  margin: 2rem 0;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+#error-msg {
+  background: rgba(220, 53, 69, 0.1);
+  padding: 1rem;
+  border-radius: 10px;
+  border-left: 4px solid #dc3545;
+}
+</style>
+
+<script>
+async function updateStep(stepNum, status) {
+  const step = document.getElementById('step' + stepNum);
+  if (status === 'active') {
+    step.textContent = '⏳ ' + step.textContent.substring(2);
+    step.classList.add('active');
+  } else if (status === 'completed') {
+    step.textContent = '✓ ' + step.textContent.substring(2);
+    step.classList.remove('active');
+    step.classList.add('completed');
+  }
+}
+
+async function callProcess(){
+  try {
+    updateStep(1, 'completed');
+    updateStep(2, 'active');
+    
+    const resp = await fetch("{{ url_for('process_route', fname=fname) }}", {method:"POST"});
+    const j = await resp.json();
+    
+    if(j.status === "ok"){
+      updateStep(2, 'completed');
+      updateStep(3, 'completed');
+      updateStep(4, 'completed');
+      document.getElementById('spinner').style.display = 'none';
+      setTimeout(() => {
+        window.location.href = j.redirect;
+      }, 500);
+    } else {
+      document.getElementById('spinner').style.display = 'none';
+      document.getElementById('error-msg').style.display = 'block';
+      document.getElementById('error-msg').textContent = '❌ Error: ' + (j.message || "Unknown error");
+      setTimeout(() => {
+        window.location.href = "{{ url_for('upload') }}";
+      }, 3000);
+    }
+  } catch(e) {
+    document.getElementById('spinner').style.display = 'none';
+    document.getElementById('error-msg').style.display = 'block';
+    document.getElementById('error-msg').textContent = '❌ Network error: ' + e.message;
+    setTimeout(() => {
+      window.location.href = "{{ url_for('upload') }}";
+    }, 3000);
+  }
+}
+
+// Start processing
+callProcess();
+</script>
+{% endblock %}

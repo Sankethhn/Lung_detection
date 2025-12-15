@@ -1,0 +1,20 @@
+{% extends "layout.html" %}
+{% block content %}
+<div class="auth-card">
+  <h2>Login</h2>
+  <form method="post" action="{{ url_for('login') }}">
+    <div class="form-row">
+      <label for="username">Username</label>
+      <input id="username" name="username" type="text" required placeholder="Your username" />
+    </div>
+    <div class="form-row">
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" required placeholder="Your password" />
+    </div>
+    <div class="form-row">
+      <button type="submit" class="btn">Login</button>
+      <a href="{{ url_for('register') }}" class="muted">Create account</a>
+    </div>
+  </form>
+</div>
+{% endblock %}
