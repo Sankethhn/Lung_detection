@@ -18,11 +18,11 @@
           <input type="number" id="patient_age" name="patient_age" min="1" max="120" placeholder="e.g., 45">
         </div>
       </div>
-      <div class="upload-area" id="uploadArea">
+      <div class="upload-area" id="uploadArea" onclick="document.getElementById('ct_image').click()">
         <div class="upload-icon">📸</div>
         <h3>Drop CT scan here</h3>
         <p>or click to browse</p>
-        <input type="file" id="ct_image" name="ct_image" accept="image/*" required>
+        <input type="file" id="ct_image" name="ct_image" accept="image/*" required style="display: none;">
       </div>
       
       <div class="preview-section" id="previewSection" style="display: none;">
@@ -278,6 +278,63 @@
   font-size: 0.9em;
 }
 
+.processing-container {
+  text-align: center;
+  padding: 40px;
+}
+
+.spinner {
+  width: 50px;
+  height: 50px;
+  border: 4px solid #f3f3f3;
+  border-top: 4px solid #3498db;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin: 0 auto 20px;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.processing-container h3 {
+  color: #2c3e50;
+  margin-bottom: 10px;
+  font-size: 1.5em;
+}
+
+.processing-container p {
+  color: #7f8c8d;
+  font-size: 1.1em;
+}
+
+.error-container {
+  text-align: center;
+  padding: 40px;
+  background: linear-gradient(135deg, #ffe9e9, #ffcccc);
+  border-radius: 15px;
+  border-left: 4px solid #e74c3c;
+}
+
+.error-icon {
+  font-size: 3em;
+  margin-bottom: 20px;
+}
+
+.error-container h3 {
+  color: #c0392b;
+  margin-bottom: 15px;
+  font-size: 1.5em;
+}
+
+.error-container p {
+  color: #a93226;
+  font-size: 1.1em;
+  margin-bottom: 25px;
+  line-height: 1.6;
+}
+
 @media (max-width: 768px) {
   .container {
     padding: 10px;
@@ -307,50 +364,72 @@ document.addEventListener('DOMContentLoaded', function() {
   const fileInput = document.getElementById('ct_image');
   const previewSection = document.getElementById('previewSection');
   const previewImg = document.getElementById('preview_img');
-  const uploadForm = document.getElementById('upload_form');
-  
-  // Click to upload
-  uploadArea.addEventListener('click', () => fileInput.click());
-  
-  // Drag and drop
-  uploadArea.addEventListener('dragover', (e) => {
-    e.preventDefault();
-    uploadArea.classList.add('dragover');
+
+  // Prevent default drag behaviors
+  ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+    uploadArea.addEventListener(eventName, preventDefaults, false);
+    document.body.addEventListener(eventName, preventDefaults, false);
   });
-  
-  uploadArea.addEventListener('dragleave', () => {
-    uploadArea.classList.remove('dragover');
+
+  // Highlight drop area when item is dragged over it
+  ['dragenter', 'dragover'].forEach(eventName => {
+    uploadArea.addEventListener(eventName, highlight, false);
   });
-  
-  uploadArea.addEventListener('drop', (e) => {
+
+  ['dragleave', 'drop'].forEach(eventName => {
+    uploadArea.addEventListener(eventName, unhighlight, false);
+  });
+
+  // Handle dropped files
+  uploadArea.addEventListener('drop', handleDrop, false);
+
+  function preventDefaults(e) {
     e.preventDefault();
-    uploadArea.classList.remove('dragover');
-    const files = e.dataTransfer.files;
+    e.stopPropagation();
+  }
+
+  function highlight() {
+    uploadArea.classList.add('highlight');
+  }
+
+  function unhighlight() {
+    uploadArea.classList.remove('highlight');
+  }
+
+  function handleDrop(e) {
+    const dt = e.dataTransfer;
+    const files = dt.files;
+    handleFiles(files);
+  }
+
+  fileInput.addEventListener('change', function(event) {
+    handleFiles(event.target.files);
+  });
+
+  function handleFiles(files) {
     if (files.length > 0) {
-      fileInput.files = files;
-      handleFileSelect(files[0]);
+      const file = files[0];
+      showPreview(file);
     }
-  });
-  
-  // File selection
-  fileInput.addEventListener('change', (e) => {
-    if (e.target.files.length > 0) {
-      handleFileSelect(e.target.files[0]);
-    }
-  });
-  
-  function handleFileSelect(file) {
-    if (file.type.startsWith('image/')) {
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        previewImg.src = e.target.result;
-        uploadArea.style.display = 'none';
-        previewSection.style.display = 'block';
-      };
-      reader.readAsDataURL(file);
-    } else {
-      alert('Please select an image file');
-    }
+  }
+
+  function showPreview(file) {
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const preview = document.getElementById('preview_img');
+      const uploadArea = document.getElementById('uploadArea');
+      
+      // Update the file input with the selected file
+      const dataTransfer = new DataTransfer();
+      dataTransfer.items.add(file);
+      const fileInput = document.getElementById('ct_image');
+      fileInput.files = dataTransfer.files;
+      
+      preview.src = e.target.result;
+      document.getElementById('previewSection').style.display = 'block';
+      uploadArea.style.display = 'none';
+    };
+    reader.readAsDataURL(file);
   }
 });
 </script>
